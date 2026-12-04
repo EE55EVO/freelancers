@@ -202,7 +202,7 @@
       </div>
     </div>
 
-    <h2><span class="step">04</span>Right to work</h2>
+    <h2><span class="step">04</span>Right to work &amp; transport</h2>
     <div class="grid">
       <div class="field full" data-f="permit">
         <span class="label" id="permit-l">Do you hold a valid UAE work permit?<span class="req">*</span></span>
@@ -213,6 +213,16 @@
         <label class="label" for="visa">What type of visa do you hold?<span class="req">*</span></label>
         <select id="visa" name="visa" required></select>
         <input id="visaOther" name="visaOther" type="text" placeholder="Please specify" aria-label="Other visa type" style="display:none;margin-top:4px">
+        <div class="msg"></div>
+      </div>
+      <div class="field full" data-f="licence">
+        <span class="label" id="licence-l">Do you have a valid driving licence?<span class="req">*</span></span>
+        <div class="chips" id="licence" role="radiogroup" aria-labelledby="licence-l"></div>
+        <div class="msg"></div>
+      </div>
+      <div class="field full" data-f="car">
+        <span class="label" id="car-l">Do you have your own car?<span class="req">*</span></span>
+        <div class="chips" id="car" role="radiogroup" aria-labelledby="car-l"></div>
         <div class="msg"></div>
       </div>
     </div>
@@ -271,6 +281,8 @@ const EXPERIENCE = ["Less than 1 year", "1–3 years", "3–5 years", "5–10 ye
 const LANGUAGES = ["English", "Arabic", "Hindi", "Urdu", "Tagalog", "French", "Russian", "Other"];
 const PERMIT = ["Yes", "No", "In progress"];
 const VISAS = ["Employment visa (sponsored by another company)", "Freelance permit / freelance visa", "Golden visa", "Green visa", "Family-sponsored residence visa", "Student visa", "Visit / tourist visa", "UAE or GCC national (no visa needed)", "Other"];
+const LICENCE = ["Yes, UAE licence", "Yes, other country's licence", "No"];
+const CAR = ["Yes", "No"];
 const MAX_MB = 5;
 /* ================================================================ */
 
@@ -294,6 +306,8 @@ fillSelect($("visa"), VISAS);
 chips($("roles"), "roles", ROLES, "checkbox");
 chips($("languages"), "languages", LANGUAGES, "checkbox");
 chips($("permit"), "permit", PERMIT, "radio");
+chips($("licence"), "licence", LICENCE, "radio");
+chips($("car"), "car", CAR, "radio");
 
 const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
 $("from").min = today.toISOString().slice(0, 10);
@@ -335,6 +349,8 @@ function validate() {
   if (!checked("permit").length) bad("permit", "Please choose an option.");
   if (!v("visa")) bad("visa", "Please select your visa type.");
   else if (v("visa") === "Other" && !v("visaOther")) bad("visa", "Please specify your visa type.");
+  if (!checked("licence").length) bad("licence", "Please choose an option.");
+  if (!checked("car").length) bad("car", "Please choose an option.");
   if (!/^https?:\/\/\S+\.\S+/i.test(v("portfolio"))) bad("portfolio", "Please paste a full link starting with https://");
   if (v("rate") === "" || Number(v("rate")) < 0) bad("rate", "Please enter your expected day rate in AED.");
   const f = $("cv").files[0];
@@ -367,6 +383,7 @@ $("form").addEventListener("submit", async e => {
       skills: $("skills").value.trim(), languages: langs.join(", "),
       availableFrom: $("from").value, availableUntil: $("noEnd").checked ? "Ongoing" : $("until").value,
       workPermit: checked("permit")[0], visa: $("visa").value === "Other" ? "Other: " + $("visaOther").value.trim() : $("visa").value,
+      drivingLicence: checked("licence")[0], car: checked("car")[0],
       portfolio: $("portfolio").value.trim(), dayRate: $("rate").value,
       cvName: f.name, cvType: f.type || "application/octet-stream", cvData: await toBase64(f)
     };

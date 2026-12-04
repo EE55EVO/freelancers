@@ -235,7 +235,7 @@
         <div class="msg"></div>
       </div>
       <div class="field" data-f="rate">
-        <label class="label" for="rate">Expected day rate (AED)<span class="req">*</span></label>
+        <label class="label" for="rate">Expected monthly rate (AED)<span class="req">*</span></label>
         <input id="rate" name="rate" type="number" inputmode="decimal" min="0" step="1" required>
         <div class="msg"></div>
       </div>
@@ -352,7 +352,7 @@ function validate() {
   if (!checked("licence").length) bad("licence", "Please choose an option.");
   if (!checked("car").length) bad("car", "Please choose an option.");
   if (!/^https?:\/\/\S+\.\S+/i.test(v("portfolio"))) bad("portfolio", "Please paste a full link starting with https://");
-  if (v("rate") === "" || Number(v("rate")) < 0) bad("rate", "Please enter your expected day rate in AED.");
+  if (v("rate") === "" || Number(v("rate")) < 0) bad("rate", "Please enter your expected monthly rate in AED.");
   const f = $("cv").files[0];
   if (!f) bad("cv", "Please attach your CV.");
   else if (f.size > MAX_MB * 1024 * 1024) bad("cv", "That file is over " + MAX_MB + " MB. Please upload a smaller file.");
@@ -384,7 +384,7 @@ $("form").addEventListener("submit", async e => {
       availableFrom: $("from").value, availableUntil: $("noEnd").checked ? "Ongoing" : $("until").value,
       workPermit: checked("permit")[0], visa: $("visa").value === "Other" ? "Other: " + $("visaOther").value.trim() : $("visa").value,
       drivingLicence: checked("licence")[0], car: checked("car")[0],
-      portfolio: $("portfolio").value.trim(), dayRate: $("rate").value,
+      portfolio: $("portfolio").value.trim(), monthlyRate: $("rate").value,
       cvName: f.name, cvType: f.type || "application/octet-stream", cvData: await toBase64(f)
     };
     const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) }); // text/plain: no CORS preflight
